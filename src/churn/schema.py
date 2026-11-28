@@ -3,6 +3,7 @@
 A schema is executable documentation: it states what "valid data" means and stops the
 pipeline as soon as an upstream change breaks that promise.
 """
+
 from __future__ import annotations
 
 import pandas as pd

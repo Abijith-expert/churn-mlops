@@ -1,7 +1,8 @@
 """Train the churn model, evaluate it on the test set and save it (Day 1 version).
 
-    uv run python -m churn.train
+uv run python -m churn.train
 """
+
 from __future__ import annotations
 
 from pathlib import Path

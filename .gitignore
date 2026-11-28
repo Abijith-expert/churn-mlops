@@ -5,3 +5,8 @@
 *.egg-info/
 data/
 models/
+
+# Test and coverage caches
+.hypothesis/
+.coverage
+htmlcov/

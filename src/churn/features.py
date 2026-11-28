@@ -1,8 +1,9 @@
-﻿"""Feature engineering and model definition, packed into one scikit-learn Pipeline.
+"""Feature engineering and model definition, packed into one scikit-learn Pipeline.
 
 Keeping preprocessing and model in the same object guarantees that training and serving
 apply exactly the same transformations (no training/serving skew).
 """
+
 from __future__ import annotations
 
 from typing import Any
