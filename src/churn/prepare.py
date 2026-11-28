@@ -2,9 +2,11 @@
 
     uv run python -m churn.prepare
 
-Only duplicates are removed here, then the data contract (schema.py) is checked. Imputation and encoding stay inside the model
-pipeline (features.py), so they are learned on the training rows only.
+Only duplicates are removed here, then the data contract (schema.py) is checked.
+Imputation and encoding stay inside the model pipeline (features.py), so they are
+learned on the training rows only.
 """
+
 from __future__ import annotations
 
 from pathlib import Path

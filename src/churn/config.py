@@ -1,4 +1,5 @@
-﻿"""Load the pipeline parameters from params.yaml."""
+"""Load the pipeline parameters from params.yaml."""
+
 from __future__ import annotations
 
 from pathlib import Path

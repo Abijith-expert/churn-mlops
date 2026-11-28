@@ -7,6 +7,7 @@ crashing (or silently running with a wrong value) halfway through training.
     settings = load_settings()          # reads and validates params.yaml
     settings.data.test_size             # 0.2
 """
+
 from pathlib import Path
 from typing import Literal
 

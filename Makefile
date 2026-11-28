@@ -15,5 +15,17 @@ train: ## Prepare the data and train the model
 	uv run python -m churn.prepare
 	uv run python -m churn.train
 
+# lint only reports; format fixes what can be fixed automatically.
+lint: ## Check style and common bugs
+	uv run ruff check .
+	uv run ruff format --check .
+
+format: ## Fix style automatically
+	uv run ruff check --fix .
+	uv run ruff format .
+
+test: ## Run the test suite
+	uv run pytest
+
 # These targets are commands, not files: always run them.
-.PHONY: help install data train
+.PHONY: help install data train lint format test
