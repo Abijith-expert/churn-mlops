@@ -5,7 +5,7 @@ crashing (or silently running with a wrong value) halfway through training.
 
     from churn.settings import load_settings
     settings = load_settings()          # reads and validates params.yaml
-    settings.train.test_size            # 0.2
+    settings.data.test_size             # 0.2
 """
 from pathlib import Path
 from typing import Literal
@@ -20,11 +20,11 @@ class _Section(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
-class DataPaths(_Section):
-    raw: Path
-    train: Path
-    test: Path
-    model: Path
+class DataSettings(_Section):
+    raw_path: Path
+    processed_dir: Path
+    # Below 0.5: the model must train on more rows than it is tested on.
+    test_size: float = Field(gt=0, lt=0.5)
 
 
 class RandomForestParams(_Section):
@@ -38,8 +38,6 @@ class LogisticRegressionParams(_Section):
 
 
 class TrainSettings(_Section):
-    # Below 0.5: the model must train on more rows than it is tested on.
-    test_size: float = Field(gt=0, lt=0.5)
     model: Literal["random_forest", "logistic_regression"]
     random_forest: RandomForestParams
     logistic_regression: LogisticRegressionParams
@@ -47,7 +45,7 @@ class TrainSettings(_Section):
 
 class Settings(_Section):
     seed: int = Field(ge=0)
-    data: DataPaths
+    data: DataSettings
     train: TrainSettings
 
 

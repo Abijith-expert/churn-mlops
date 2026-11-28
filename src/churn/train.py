@@ -1,7 +1,9 @@
-"""Train the churn pipeline, evaluate it on the test set and save it.
+"""Train the churn model, evaluate it on the test set and save it (Day 1 version).
 
     uv run python -m churn.train
 """
+from __future__ import annotations
+
 from pathlib import Path
 
 import joblib
@@ -14,28 +16,24 @@ from churn.features import build_pipeline, split_xy
 
 def main() -> None:
     params = load_params()
-    paths = params["data"]
+    processed = Path(params["data"]["processed_dir"])
 
-    X_train, y_train = split_xy(pd.read_csv(paths["train"]))
-    X_test, y_test = split_xy(pd.read_csv(paths["test"]))
+    X_train, y_train = split_xy(pd.read_csv(processed / "train.csv"))
+    X_test, y_test = split_xy(pd.read_csv(processed / "test.csv"))
 
-    pipeline = build_pipeline(params)
+    # The whole preprocessing is inside the pipeline: it learns from train only.
+    pipeline = build_pipeline(params["train"], params["seed"])
     pipeline.fit(X_train, y_train)
 
-    proba = pipeline.predict_proba(X_test)[:, 1]
-    auc = roc_auc_score(y_test, proba)
-    acc = accuracy_score(y_test, (proba >= 0.5).astype(int))
-    # Accuracy of always predicting "nobody churns": the bar the model must beat.
-    baseline = accuracy_score(y_test, [0] * len(y_test))
+    proba = pipeline.predict_proba(X_test)[:, 1]  # column 1 = probability of churn
+    roc_auc = roc_auc_score(y_test, proba)  # ranking quality, threshold-free
+    accuracy = accuracy_score(y_test, proba >= 0.5)
+    baseline = 1 - y_test.mean()  # accuracy of "nobody churns": the bar to beat
 
-    model_path = Path(paths["model"])
-    model_path.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(pipeline, model_path)
+    Path("models").mkdir(exist_ok=True)
+    joblib.dump(pipeline, "models/model.joblib")  # one file: preprocessing + model
 
-    print(
-        f"train: ROC AUC {auc:.4f}, accuracy {acc:.4f}, "
-        f"baseline {baseline:.4f} -> {model_path}"
-    )
+    print(f"train: roc_auc={roc_auc:.4f} accuracy={accuracy:.4f} (baseline {baseline:.4f})")
 
 
 if __name__ == "__main__":
