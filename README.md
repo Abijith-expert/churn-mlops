@@ -11,17 +11,17 @@ same ROC AUC on any machine.
 
 ## Run it
 
-| Step    | With make      | Without make (Windows PowerShell)                                                                           |
-|---------|----------------|-------------------------------------------------------------------------------------------------------------|
-| install | `make install` | `uv sync`                                                                                                   |
-| data    | `make data`    | `uv run python -m churn.data --n 5000 --seed 42 --out data/raw/customers.csv` then `uv run python -m churn.prepare` |
-| train   | `make train`   | `uv run python -m churn.train`                                                                              |
+| Step    | With make      | Without make (Windows PowerShell)                                              |
+|---------|----------------|--------------------------------------------------------------------------------|
+| install | `make install` | `uv sync`                                                                      |
+| data    | `make data`    | `uv run python -m churn.data --n 5000 --seed 42 --out data/raw/customers.csv`   |
+| train   | `make train`   | `uv run python -m churn.prepare` then `uv run python -m churn.train`           |
 
-Expected output:
+Expected output of `make train`:
 
 ```
 prepare: 5025 raw rows, train 4000, test 1000
-train: ROC AUC 0.8428, accuracy 0.7940, baseline 0.7270 -> models/model.joblib
+train: roc_auc=0.8428 accuracy=0.7940 (baseline 0.7270)
 ```
 
 `baseline` is the accuracy of predicting "nobody churns". The model must beat it.
@@ -29,10 +29,11 @@ train: ROC AUC 0.8428, accuracy 0.7940, baseline 0.7270 -> models/model.joblib
 ## Layout
 
 - `params.yaml`: the only place for the seed, paths and hyperparameters
+- `src/churn/config.py`: reads `params.yaml`; `settings.py` validates it with Pydantic
 - `src/churn/data.py`: deterministic synthetic data generator
 - `src/churn/prepare.py`: removes duplicates, stratified train/test split
 - `src/churn/features.py`: features and model as one scikit-learn pipeline
   (imputation and encoding are learned on train only, so there's no leakage or skew)
-- `src/churn/train.py`: fits, evaluates (ROC AUC, accuracy, baseline), saves the model
+- `src/churn/train.py`: fits, evaluates (ROC AUC, accuracy, baseline), saves `models/model.joblib`
 
 `data/` and `models/` are generated and not committed.

@@ -1,19 +1,19 @@
-.PHONY: help install data train all
+# Shortcuts shared by the whole team. "make help" lists them.
+# Recipe lines MUST start with a tab character, not spaces.
+.DEFAULT_GOAL := help
 
-help:  ## Show the available commands
-	@echo "make install  - create .venv with the exact versions from uv.lock"
-	@echo "make data     - generate data/raw/customers.csv, then split it into train/test"
-	@echo "make train    - train the pipeline, print the metrics, save models/model.joblib"
-	@echo "make all      - install + data + train"
+help: ## List the available commands
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-12s %s\n", $$1, $$2}'
 
-install:
+install: ## Create the virtual environment
 	uv sync
 
-data:
+data: ## Generate the raw dataset (stands in for the CRM export)
 	uv run python -m churn.data --n 5000 --seed 42 --out data/raw/customers.csv
-	uv run python -m churn.prepare
 
-train:
+train: ## Prepare the data and train the model
+	uv run python -m churn.prepare
 	uv run python -m churn.train
 
-all: install data train
+# These targets are commands, not files: always run them.
+.PHONY: help install data train
