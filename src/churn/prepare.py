@@ -1,8 +1,8 @@
-"""Stage 1 of the pipeline: clean the raw data and split it.
+"""Stage 1 of the pipeline: validate the raw data, clean it and split it.
 
     uv run python -m churn.prepare
 
-Only duplicates are removed here. Imputation and encoding stay inside the model
+Only duplicates are removed here, then the data contract (schema.py) is checked. Imputation and encoding stay inside the model
 pipeline (features.py), so they are learned on the training rows only.
 """
 from __future__ import annotations
@@ -14,6 +14,7 @@ from sklearn.model_selection import train_test_split
 
 from churn.config import load_params
 from churn.features import ID_COLUMN, TARGET
+from churn.schema import RAW_SCHEMA
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
@@ -30,7 +31,9 @@ def split(df: pd.DataFrame, test_size: float, seed: int) -> tuple[pd.DataFrame, 
 def main() -> None:
     params = load_params()
     raw = pd.read_csv(params["data"]["raw_path"])
-    df = clean(raw)
+    # Training fails fast: any invalid row stops the pipeline (scoring quarantines
+    # instead, see schema.quarantine). lazy=True reports every problem at once.
+    df = RAW_SCHEMA.validate(clean(raw), lazy=True)
     train, test = split(df, params["data"]["test_size"], params["seed"])
 
     out = Path(params["data"]["processed_dir"])
