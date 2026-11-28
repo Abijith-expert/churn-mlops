@@ -1,0 +1,17 @@
+﻿seed: 42
+
+data:
+  raw: data/raw/customers.csv
+  train: data/processed/train.csv
+  test: data/processed/test.csv
+  model: models/model.joblib
+
+train:
+  test_size: 0.2
+  model: random_forest
+  random_forest:
+    n_estimators: 200
+    max_depth: 8
+    min_samples_leaf: 5
+  logistic_regression:
+    C: 1.0
