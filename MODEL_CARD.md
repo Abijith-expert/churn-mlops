@@ -1,9 +1,9 @@
-# Model card: churn-classifier v2
+# Model card: churn-classifier v3
 
 ## Model details
 Logistic regression in a scikit-learn pipeline (ratio features, scaling, one-hot
-encoding). Trained on 2026-12-16 by the ML team. MLflow run `cae1a2b6...`, Git commit
-`d523947`. Registry alias: `@champion`.
+encoding). Trained on 2026-12-16 by the ML team. MLflow run `45f1246e...`, Git commit
+`8f52e77`. Registry alias: `@champion`.
 
 ## Intended use
 Rank existing residential customers by risk of cancelling in the next month, to help
@@ -14,8 +14,8 @@ Not for pricing, credit or any decision taken automatically without a human; not
 business customers or for new customers in their first month (no history).
 
 ## Training data
-CRM export of 5 000 customers (DVC tag `data-v1`), 80 % for training after removing
-duplicates. Churn rate 27 %.
+CRM export of 5 000 customers after the price increase (DVC tag `data-v2`), 80 % for
+training after removing duplicates. Churn rate 31 %.
 
 ## Evaluation data
 The remaining 20 % (1 000 customers), stratified on churn, never used for model
@@ -24,9 +24,9 @@ selection.
 ## Metrics
 | Metric | Value |
 |---|---|
-| ROC AUC (test) | 0.857 |
-| Precision / recall at threshold 0.5 | 0.70 / 0.52 |
-| ROC AUC gap seniors vs others | about 0.01 |
+| ROC AUC (test set of data-v2) | 0.871 |
+| ROC AUC on the week after the price increase (600 customers) | 0.894 (v2: 0.796) |
+| Precision / recall at threshold 0.5 (test) | 0.70 / 0.63 |
 
 ## Limitations
 Trained on one year of data; performance will degrade if prices, offers or the
