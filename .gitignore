@@ -3,9 +3,6 @@
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
-# Produced by the pipeline (Lab 2.1 removes this line)
-data/processed/
-models/
 
 # Test and coverage caches
 .hypothesis/
