@@ -8,3 +8,8 @@
 .hypothesis/
 .coverage
 htmlcov/
+
+# MLflow (local tracking store)
+mlflow.db
+mlruns/
+mlartifacts/
