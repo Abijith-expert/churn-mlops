@@ -19,6 +19,17 @@ pipeline: ## Run the DVC pipeline: prepare, train and evaluate
 tune: ## Hyperparameter search with Optuna (20 trials)
 	uv run python -m churn.tune --trials 20
 
+# The life of a model: register (challenger), promote (champion), export (serving).
+register: ## Register the last trained model as @challenger
+	uv run python -m churn.registry register
+
+promote: ## Promote @challenger to @champion if it is better
+	uv run python -m churn.registry promote
+
+export: ## Export @champion to models/champion for the serving image
+	# --alias: which version to export; --out: the folder the serving image copies.
+	uv run python -m churn.registry export --alias champion --out models/champion
+
 mlflow-ui: ## Open the MLflow UI on http://localhost:5000
 	uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
 
@@ -35,4 +46,4 @@ test: ## Run the test suite
 	uv run pytest
 
 # These targets are commands, not files: always run them.
-.PHONY: help install data pipeline tune mlflow-ui lint format test
+.PHONY: help install data pipeline tune register promote export mlflow-ui lint format test
