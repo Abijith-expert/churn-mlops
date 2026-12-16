@@ -41,6 +41,14 @@ docker-build: ## Build the serving image with the champion model
 docker-run: ## Run the serving image on port 8000
 	docker run --rm -p 8000:8000 churn-api:local
 
+# logs/ must exist before the bind mount of docker-compose.yml.
+up: ## Start API + Prometheus + Grafana
+	mkdir -p logs
+	docker compose up --build -d   # rebuild the API image if needed, run in the background
+
+down: ## Stop the stack
+	docker compose down            # stop and remove the containers (the data of logs/ stays)
+
 mlflow-ui: ## Open the MLflow UI on http://localhost:5000
 	uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
 
@@ -57,4 +65,4 @@ test: ## Run the test suite
 	uv run pytest
 
 # These targets are commands, not files: always run them.
-.PHONY: help install data pipeline tune register promote export serve docker-build docker-run mlflow-ui lint format test
+.PHONY: help install data pipeline tune register promote export serve docker-build docker-run up down mlflow-ui lint format test
