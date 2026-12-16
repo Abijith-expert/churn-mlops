@@ -1,0 +1,15 @@
+{
+  "model_name": "churn-classifier",
+  "version": 2,
+  "alias": "legacy",
+  "run_id": "cae1a2b6e77549b8993c7b9639ee4c4c",
+  "tags": {
+    "test_roc_auc": "0.8571",
+    "test_f1": "0.5983",
+    "test_precision": "0.6976",
+    "test_recall": "0.5238",
+    "test_accuracy": "0.808",
+    "git_commit": "d523947",
+    "replaced_by": "3"
+  }
+}

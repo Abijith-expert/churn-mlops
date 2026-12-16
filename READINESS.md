@@ -1,0 +1,17 @@
+# Production readiness review: churn-classifier v3
+
+Reviewed on 2026-12-16. Every answer points to evidence in this repository; `none` marks
+a gap, that is a risk to address before a real release.
+
+| Area | Question | Where in your project | Evidence |
+|---|---|---|---|
+| Reproducibility | Can anyone rebuild this exact model from a commit? | Git, `uv.lock`, DVC, `dvc.lock` | `uv.lock` pins every package; `dvc.lock` pins data and model hashes; tags `data-v1` and `data-v2`. `uv run dvc repro` gives test ROC AUC 0.8428 on data-v1 (random forest) and 0.8714 on data-v2 (v3), identical across runs. |
+| Data | Is the input validated? Is the data versioned and documented? | pandera, Pydantic, DVC, case study | `src/churn/schema.py` (data contract, fail fast in `prepare`), `src/churn/settings.py` (validated `params.yaml`); batch scoring quarantined 1 invalid row out of 1 000 with its reason (`reports/quarantine.csv`, Lab 3.1). |
+| Quality | Does it pass a quality gate, beat a baseline, behave sensibly on slices? | `evaluate`, model tests | Gate `min_roc_auc: 0.75` in `src/churn/evaluate.py`: the 0.95 pull request failed the `train` job (Lab 3.3). `tests/test_model.py`: baseline, behavioural, senior slice and equal-opportunity tests, green. |
+| Lineage | From a prediction, can we find the model, run, data and code? | model version in responses, registry tags, MLflow | `/predict` returns `model_version`; `models/champion/metadata.json` holds run id `45f1246e...` and commit `8f52e77`; registry version 3 carries the test metrics and `git_commit` tags. |
+| Delivery | Is it built, tested and published automatically? Can we roll back in minutes? | CI/CD, image tags, aliases | `.github/workflows/ci.yml` green on `main` (quality, train, image); image published to GitHub Packages. Rollback is one alias move (`registry alias champion 2`), rehearsed in Labs 2.4 and 4.3; the canary router rolled back by itself (Lab 4.4). |
+| Operations | Do we see latency, errors, inputs, predictions? Who is alerted? | Prometheus, Grafana, alerts | `monitoring/alerts.yml`: `ChurnRateShift` fired at 2026-12-16 16:23 UTC on drifted traffic (Lab 4.1); Grafana dashboard `churn-api.json`. Nobody is alerted yet: **none** (no Alertmanager or on-call rota). |
+| Drift | Will we notice when it degrades? Is retraining defined? | drift report, retraining loop | `python -m churn.monitoring` flagged week 8 (PSI on `monthly_charges` and `support_calls`, ROC AUC 0.796) and not week 7; retraining loop run in Lab 4.3 (v3, +0.098 ROC AUC, bootstrap interval [+0.062, +0.137]). Scheduled check: **none** (`docs/drift-check.workflow.yml` is a design sketch, not active). |
+| Documentation | Is there a model card with intended and out-of-scope uses? | `MODEL_CARD.md` | `MODEL_CARD.md` describes version 3, with intended use, out-of-scope uses, limits and owners. |
+| Responsibility | Are risks for people assessed? Is there human oversight? | the AI Act assessment of Step 9 | `AI_ACT.md`; a retention agent makes every call, the model only ranks. |
+| Scaling | Does it hold its load and update without downtime? | Locust, Kubernetes manifests | One container: about 80 req/s at 30 users, 0 failures, p95 130 ms (Locust, Lab 3.4). Rolling update under load on the local kind cluster: **not proven**: the laptop ran out of memory and most in-cluster requests failed; to repeat on a cluster with enough resources. |
