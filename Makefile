@@ -16,6 +16,9 @@ pipeline: ## Run the DVC pipeline: prepare, train and evaluate
 	uv run dvc repro
 	uv run dvc metrics show
 
+tune: ## Hyperparameter search with Optuna (20 trials)
+	uv run python -m churn.tune --trials 20
+
 mlflow-ui: ## Open the MLflow UI on http://localhost:5000
 	uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
 
@@ -32,4 +35,4 @@ test: ## Run the test suite
 	uv run pytest
 
 # These targets are commands, not files: always run them.
-.PHONY: help install data pipeline mlflow-ui lint format test
+.PHONY: help install data pipeline tune mlflow-ui lint format test

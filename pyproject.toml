@@ -19,6 +19,7 @@ train = [
     "dvc>=3.50",
     "matplotlib>=3.8",
     "mlflow>=3.18",
+    "optuna>=4.0",
 ]
 
 [build-system]
