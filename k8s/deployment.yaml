@@ -50,6 +50,13 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 10
             failureThreshold: 3
+          # When a pod is stopped, Kubernetes removes it from the Service and sends SIGTERM
+          # at the same time: for a moment, new requests still reach a pod that has stopped
+          # listening (55 failed requests out of 30 735 during a rollout on a laptop). Keep
+          # serving for 5 s while the endpoint removal propagates, then shut down gracefully.
+          lifecycle:
+            preStop:
+              sleep: {seconds: 5}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true     # the image cannot be modified at runtime
